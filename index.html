@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Form Service</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:linear-gradient(135deg,#e0f2fe,#f8fafc,#ecfeff);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.form-wrapper{
+  width:100%;
+  max-width:450px;
+  background:white;
+  padding:25px;
+  border-radius:18px;
+  box-shadow:0 20px 50px rgba(0,0,0,0.1);
+}
+
+input,textarea{
+  width:100%;
+  margin-top:10px;
+  padding:12px;
+  border-radius:10px;
+  border:1px solid #ddd;
+}
+
+button{
+  width:100%;
+  margin-top:15px;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  background:#22c55e;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:active{
+  transform:scale(0.98);
+}
+</style>
+</head>
+
+<body>
+
+<div class="form-wrapper">
+  <h2>🔧 Form Order Service</h2>
+
+  <input id="nama" placeholder="Nama">
+  <input id="hp" placeholder="No HP">
+  <textarea id="alamat" placeholder="Alamat"></textarea>
+  <input id="merek" placeholder="Merek barang">
+  <textarea id="kerusakan" placeholder="Kerusakan"></textarea>
+
+  <button id="btnKirim">Kirim Order 🚀</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getDatabase, ref, push } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+// 🔥 FIREBASE
+const firebaseConfig = {
+  apiKey: "AIzaSyC7LITY3RaV_bVuO6k6NrexhHnsMdOkhJ8",
+  authDomain: "wiracom-service.firebaseapp.com",
+  projectId: "wiracom-service",
+  storageBucket: "wiracom-service.appspot.com",
+  messagingSenderId: "897520098446",
+  appId: "1:897520098446:web:b8ae726a3b00e7ee723ddf"
+  databaseURL: "https://wiracom-service-default-rtdb.asia-southeast1.firebasedatabase.app/"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// =========================
+// 🚀 MAIN FUNCTION FIXED
+// =========================
+document.getElementById("btnKirim").addEventListener("click", async () => {
+
+  const nama = document.getElementById("nama").value.trim();
+  const hp = document.getElementById("hp").value.trim();
+  const alamat = document.getElementById("alamat").value.trim();
+  const merek = document.getElementById("merek").value.trim();
+  const kerusakan = document.getElementById("kerusakan").value.trim();
+
+  if(!nama || !hp || !merek || !kerusakan){
+    alert("⚠️ Lengkapi dulu datanya!");
+    return;
+  }
+
+  try {
+
+    // 💾 kirim ke firebase
+    await push(ref(db, "orders"), {
+      nama,
+      hp,
+      alamat,
+      merek,
+      kerusakan,
+      status: "menunggu konfirmasi",
+      waktu: Date.now()
+    });
+
+    // 💬 WA
+    const pesan = `Halo kak, order baru 🔧
+Nama: ${nama}
+HP: ${hp}
+Alamat: ${alamat || "-"}
+Merek: ${merek}
+Kerusakan: ${kerusakan}`;
+
+    window.open(
+      "https://wa.me/6281234567890?text=" + encodeURIComponent(pesan),
+      "_blank"
+    );
+
+    alert("✅ Order berhasil dikirim!");
+
+    // reset form
+    document.getElementById("nama").value = "";
+    document.getElementById("hp").value = "";
+    document.getElementById("alamat").value = "";
+    document.getElementById("merek").value = "";
+    document.getElementById("kerusakan").value = "";
+
+  } catch (err) {
+    console.error(err);
+    alert("❌ Gagal kirim ke Firebase");
+  }
+
+});
+</script>
+
+</body>
+</html>
